@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget Reallocation — Week 1</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --bg: #f8f9fb;
+    --card: #ffffff;
+    --border: #e2e6ed;
+    --text: #1a1f2e;
+    --muted: #5f6b80;
+    --green: #16823a;
+    --green-bg: #e9f7ee;
+    --red: #c62828;
+    --red-bg: #fdeaea;
+    --amber: #b45309;
+    --amber-bg: #fef3c7;
+    --blue: #1d4ed8;
+    --blue-bg: #e0ecff;
+    --slate-bg: #f1f3f8;
+    --facebook: #1877f2;
+    --google: #ea4335;
+    --tiktok: #010101;
+    --email: #7c3aed;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 32px 24px;
+    line-height: 1.5;
+  }
+
+  .container { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
+  .subtitle { font-size: 0.85rem; color: var(--muted); margin-bottom: 24px; }
+
+  .params {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    font-size: 0.75rem; color: var(--muted);
+    background: var(--slate-bg); border-radius: 8px;
+    padding: 10px 16px; margin-bottom: 24px;
+  }
+  .params strong { color: var(--text); }
+
+  /* ---- Section headers ---- */
+  .section-head {
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--muted);
+    margin: 28px 0 12px; padding-bottom: 6px;
+    border-bottom: 2px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-head .num {
+    background: var(--text); color: #fff;
+    width: 22px; height: 22px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.68rem; font-weight: 700;
+  }
+
+  /* ---- Table Card ---- */
+  .tcard {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  thead th {
+    background: var(--slate-bg); font-weight: 600; text-align: center;
+    padding: 10px 8px; color: var(--muted); font-size: 0.7rem;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border);
+  }
+  thead th:first-child { text-align: left; padding-left: 16px; }
+  tbody td {
+    padding: 12px 8px; text-align: center;
+    border-bottom: 1px solid #f0f2f5;
+    font-variant-numeric: tabular-nums; vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody td:first-child { text-align: left; padding-left: 16px; font-weight: 600; }
+
+  .ch { display: inline-flex; align-items: center; gap: 7px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .dot-fb { background: var(--facebook); }
+  .dot-gg { background: var(--google); }
+  .dot-tk { background: var(--tiktok); }
+  .dot-em { background: var(--email); }
+
+  .mv { font-weight: 600; }
+
+  .badge {
+    display: inline-block; font-size: 0.68rem; font-weight: 600;
+    padding: 3px 9px; border-radius: 20px; white-space: nowrap;
+  }
+  .b-heavy  { background: var(--red-bg);   color: var(--red); }
+  .b-light  { background: var(--amber-bg); color: var(--amber); }
+  .b-inc    { background: var(--green-bg); color: var(--green); }
+  .b-maint  { background: var(--slate-bg); color: var(--muted); }
+  .b-reserv { background: var(--blue-bg);  color: var(--blue); }
+
+  .pass { color: var(--green); font-weight: 600; }
+  .fail { color: var(--red); font-weight: 600; }
+  .warn { color: var(--amber); font-weight: 600; }
+
+  /* ---- Calculation steps ---- */
+  .calc-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    font-size: 0.82rem; line-height: 1.7;
+  }
+  .calc-card .label { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; margin-bottom: 4px; }
+  .calc-card .big { font-size: 1.3rem; font-weight: 800; }
+  .calc-card .big.green { color: var(--green); }
+  .calc-card .big.red { color: var(--red); }
+  .calc-card .big.blue { color: var(--blue); }
+  .calc-row { display: flex; gap: 32px; flex-wrap: wrap; margin-bottom: 16px; }
+  .calc-block { flex: 1; min-width: 180px; }
+  .calc-detail { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+  .calc-formula { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.75rem; background: var(--slate-bg); padding: 3px 8px; border-radius: 4px; color: var(--text); display: inline-block; margin-top: 2px; }
+
+  /* ---- Final table ---- */
+  .arrow-col { font-size: 1rem; color: var(--muted); }
+
+  tbody tr.reserve-row td {
+    border-top: 2px solid var(--border);
+    background: #f0f4ff; font-weight: 600;
+  }
+  tbody tr.total-row td {
+    border-top: 2px solid var(--text);
+    font-weight: 700; background: var(--slate-bg);
+  }
+
+  .change-neg { color: var(--red); font-weight: 600; }
+  .change-pos { color: var(--green); font-weight: 600; }
+  .change-zero { color: var(--muted); }
+
+  .note {
+    font-size: 0.78rem; color: var(--muted);
+    margin-top: 12px; padding: 12px 16px;
+    background: var(--slate-bg); border-radius: 8px;
+    line-height: 1.55;
+  }
+  .note strong { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>Budget Reallocation</h1>
+  <p class="subtitle">Week 1 &nbsp;·&nbsp; Dec 9 – 15, 2024 &nbsp;·&nbsp; Rule-Based Reallocation Analysis</p>
+
+  <div class="params">
+    <span>🎯 Target ROAS ≥ <strong>4.0x</strong></span>
+    <span>💰 Max CPA ≤ <strong>$50</strong></span>
+    <span>📊 Increase cap: <strong>15%</strong></span>
+    <span>🔒 Shift limit: <strong>$10,000</strong></span>
+    <span>📦 Shipping: <strong>$8/order</strong></span>
+    <span>🏭 Product cost: <strong>35% of revenue</strong></span>
+  </div>
+
+  <!-- ============ TABLE 1: CLASSIFICATION ============ -->
+  <div class="section-head"><span class="num">1</span> Classification Table</div>
+  <div class="tcard">
+    <table>
+      <thead>
+        <tr>
+          <th>Channel</th>
+          <th>ROAS</th>
+          <th>% of Target</th>
+          <th>CPA</th>
+          <th>% of Max</th>
+          <th>Net Profit</th>
+          <th>Classification</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="ch"><span class="dot dot-fb"></span>Facebook Ads</span></td>
+          <td class="mv">4.51x</td>
+          <td class="pass">112.8%</td>
+          <td class="mv">$21.91</td>
+          <td class="pass">43.8%</td>
+          <td class="pass">$57,494</td>
+          <td><span class="badge b-maint">MAINTAIN</span></td>
+        </tr>
+        <tr>
+          <td><span class="ch"><span class="dot dot-gg"></span>Google Ads</span></td>
+          <td class="mv">6.05x</td>
+          <td class="pass">151.2%</td>
+          <td class="mv">$17.07</td>
+          <td class="pass">34.1%</td>
+          <td class="pass">$69,377</td>
+          <td><span class="badge b-inc">INCREASE</span></td>
+        </tr>
+        <tr>
+          <td><span class="ch"><span class="dot dot-tk"></span>TikTok Ads</span></td>
+          <td class="mv fail">1.54x</td>
+          <td class="fail">38.5%</td>
+          <td class="mv fail">$57.29</td>
+          <td class="fail">114.6%</td>
+          <td class="fail">−$5,296</td>
+          <td><span class="badge b-heavy">DECREASE_HEAVY</span></td>
+        </tr>
+        <tr>
+          <td><span class="ch"><span class="dot dot-em"></span>Email</span></td>
+          <td class="mv">129.37x</td>
+          <td class="pass">3,234%</td>
+          <td class="mv">$0.79</td>
+          <td class="pass">1.6%</td>
+          <td class="pass">$133,943</td>
+          <td><span class="badge b-inc">INCREASE</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <strong>Classification rationale:</strong>
+    <strong>Facebook</strong> — ROAS above target (112.8%) but below the 115% threshold for INCREASE; CPA well under max. No decrease criteria met → <strong>MAINTAIN</strong>.
+    <strong>Google</strong> — ROAS ≥ 115% of target, CPA ≤ 80% of max, Net Profit > 0 → all three INCREASE conditions met.
+    <strong>TikTok</strong> — ROAS (1.54x) < 50% of target (2.0x) AND Net Profit ≤ 0 → triggers <strong>DECREASE_HEAVY</strong>.
+    <strong>Email</strong> — Exceeds all INCREASE thresholds by wide margins → <strong>INCREASE</strong>.
+  </div>
+
+  <!-- ============ CALCULATION STEPS ============ -->
+  <div class="section-head"><span class="num">2</span> Calculation Steps</div>
+
+  <div class="calc-card">
+    <!-- Freed Budget -->
+    <div class="calc-row">
+      <div class="calc-block">
+        <div class="label">Freed Budget (from decreases)</div>
+        <div class="big red">$17,092</div>
+        <div class="calc-detail">TikTok: $37,983 × 45% = $17,092</div>
+      </div>
+    </div>
+
+    <hr style="border:none; border-top:1px solid #e2e6ed; margin: 12px 0;">
+
+    <!-- Allocation weights -->
+    <div class="label">Allocation Weights (by Net Profit share)</div>
+    <div class="calc-row" style="margin-top:8px;">
+      <div class="calc-block">
+        <div style="font-weight:600; color: var(--google);">Google Ads</div>
+        <div class="calc-detail">$69,377 / $203,320 = <strong>34.12%</strong></div>
+      </div>
+      <div class="calc-block">
+        <div style="font-weight:600; color: var(--email);">Email</div>
+        <div class="calc-detail">$133,943 / $203,320 = <strong>65.88%</strong></div>
+      </div>
+    </div>
+
+    <hr style="border:none; border-top:1px solid #e2e6ed; margin: 12px 0;">
+
+    <!-- Proposed vs Capped -->
+    <div class="label">Proposed → Capped Increases</div>
+    <table style="margin-top:8px; font-size:0.78rem;">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding-left:0;">Channel</th>
+          <th>Proposed</th>
+          <th>15% Cap</th>
+          <th>Final Increase</th>
+          <th>Binding Constraint</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="text-align:left; padding-left:0; font-weight:600;"><span class="ch"><span class="dot dot-gg"></span>Google Ads</span></td>
+          <td>$5,832</td>
+          <td>$4,228</td>
+          <td class="change-pos">+$4,228</td>
+          <td><span class="badge b-light" style="font-size:0.65rem;">15% cap</span></td>
+        </tr>
+        <tr>
+          <td style="text-align:left; padding-left:0; font-weight:600;"><span class="ch"><span class="dot dot-em"></span>Email</span></td>
+          <td>$11,260</td>
+          <td>$276</td>
+          <td class="change-pos">+$276</td>
+          <td><span class="badge b-light" style="font-size:0.65rem;">15% cap</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="calc-detail" style="margin-top:8px;">Total increases ($4,503) are within the $10,000 user shift limit — no scaling needed.</div>
+
+    <hr style="border:none; border-top:1px solid #e2e6ed; margin: 12px 0;">
+
+    <div class="calc-row">
+      <div class="calc-block">
+        <div class="label">Unallocated Savings → Reserve</div>
+        <div class="big blue">$12,589</div>
+        <div class="calc-detail">$17,092 freed − $4,503 allocated = $12,589</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TABLE 3: FINAL REALLOCATION ============ -->
+  <div class="section-head"><span class="num">3</span> Final Reallocation Table</div>
+  <div class="tcard">
+    <table>
+      <thead>
+        <tr>
+          <th>Channel</th>
+          <th>Current Budget</th>
+          <th></th>
+          <th>Change</th>
+          <th></th>
+          <th>New Budget</th>
+          <th>Classification</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="ch"><span class="dot dot-fb"></span>Facebook Ads</span></td>
+          <td class="mv">$36,678</td>
+          <td class="arrow-col">→</td>
+          <td class="change-zero">$0</td>
+          <td class="arrow-col">→</td>
+          <td class="mv">$36,678</td>
+          <td><span class="badge b-maint">MAINTAIN</span></td>
+        </tr>
+        <tr>
+          <td><span class="ch"><span class="dot dot-gg"></span>Google Ads</span></td>
+          <td class="mv">$28,185</td>
+          <td class="arrow-col">→</td>
+          <td class="change-pos">+$4,228</td>
+          <td class="arrow-col">→</td>
+          <td class="mv">$32,412</td>
+          <td><span class="badge b-inc">INCREASE</span></td>
+        </tr>
+        <tr>
+          <td><span class="ch"><span class="dot dot-tk"></span>TikTok Ads</span></td>
+          <td class="mv">$37,983</td>
+          <td class="arrow-col">→</td>
+          <td class="change-neg">−$17,092</td>
+          <td class="arrow-col">→</td>
+          <td class="mv">$20,891</td>
+          <td><span class="badge b-heavy">DECREASE_HEAVY</span></td>
+        </tr>
+        <tr>
+          <td><span class="ch"><span class="dot dot-em"></span>Email</span></td>
+          <td class="mv">$1,837</td>
+          <td class="arrow-col">→</td>
+          <td class="change-pos">+$276</td>
+          <td class="arrow-col">→</td>
+          <td class="mv">$2,112</td>
+          <td><span class="badge b-inc">INCREASE</span></td>
+        </tr>
+        <tr class="reserve-row">
+          <td>📋 Reserve</td>
+          <td>—</td>
+          <td></td>
+          <td class="change-pos">+$12,589</td>
+          <td></td>
+          <td class="mv" style="color:var(--blue);">$12,589</td>
+          <td><span class="badge b-reserv">AVAILABLE</span></td>
+        </tr>
+        <tr class="total-row">
+          <td>Total</td>
+          <td>$104,682</td>
+          <td></td>
+          <td>—</td>
+          <td></td>
+          <td>$104,682</td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <strong>Why is $12,589 going to reserve?</strong> Both INCREASE channels hit their 15% cap — Google was capped at $4,228 (vs. $5,832 proposed) and Email's tiny base spend means 15% is only $276 (vs. $11,260 proposed). The per-channel cap is the binding constraint, not the $10K shift limit. The reserve can be deployed in Week 2 once performance stabilizes, or redirected into Email infrastructure (list growth, tooling) which isn't bound by the ad-spend cap.
+  </div>
+
+</div>
+</body>
+</html>

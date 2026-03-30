@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campaign Efficiency Analysis — Week 1</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #f8f9fb;
+    --card: #ffffff;
+    --border: #e2e6ed;
+    --text: #1a1f2e;
+    --text-muted: #5f6b80;
+    --green: #16823a;
+    --green-bg: #e9f7ee;
+    --red: #c62828;
+    --red-bg: #fdeaea;
+    --amber: #b45309;
+    --amber-bg: #fef3c7;
+    --facebook: #1877f2;
+    --google: #ea4335;
+    --tiktok: #010101;
+    --email: #7c3aed;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 32px 24px;
+    line-height: 1.5;
+  }
+
+  .container { max-width: 960px; margin: 0 auto; }
+
+  h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
+
+  .subtitle {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .assumptions {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    background: #f1f3f8;
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin-bottom: 24px;
+  }
+
+  .assumptions span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .assumptions strong { color: var(--text); font-weight: 600; }
+
+  /* ---- Table Card ---- */
+  .table-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 28px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+
+  .table-card h2 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+
+  thead th {
+    background: #f1f3f8;
+    font-weight: 600;
+    text-align: center;
+    padding: 10px 10px;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border);
+  }
+
+  thead th:first-child { text-align: left; padding-left: 20px; }
+  thead th.sep { border-left: 2px solid var(--border); }
+
+  tbody td {
+    padding: 13px 10px;
+    text-align: center;
+    border-bottom: 1px solid #f0f2f5;
+    font-variant-numeric: tabular-nums;
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody td:first-child { text-align: left; padding-left: 20px; font-weight: 600; }
+  tbody td.sep { border-left: 2px solid var(--border); }
+
+  .channel-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .dot-fb { background: var(--facebook); }
+  .dot-google { background: var(--google); }
+  .dot-tiktok { background: var(--tiktok); }
+  .dot-email { background: var(--email); }
+
+  .metric-val { font-weight: 600; font-size: 0.88rem; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .badge-pass { background: var(--green-bg); color: var(--green); }
+  .badge-fail { background: var(--red-bg); color: var(--red); }
+  .badge-warn { background: var(--amber-bg); color: var(--amber); }
+
+  .cost-breakdown {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+    margin-top: 2px;
+  }
+
+  /* ---- Totals row ---- */
+  tbody tr.total-row td {
+    border-top: 2px solid var(--border);
+    background: #f9fafb;
+    font-weight: 600;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  /* ---- Interpretation Cards ---- */
+  .interp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 640px) { .interp-grid { grid-template-columns: 1fr; } }
+
+  .interp-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    border-top: 3px solid transparent;
+  }
+
+  .interp-card.fb  { border-top-color: var(--facebook); }
+  .interp-card.ggl { border-top-color: var(--google); }
+  .interp-card.ttk { border-top-color: var(--tiktok); }
+  .interp-card.eml { border-top-color: var(--email); }
+
+  .interp-card h3 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .interp-card p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  .hl { color: var(--text); font-weight: 600; }
+  .hl-green { color: var(--green); font-weight: 600; }
+  .hl-red { color: var(--red); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>Efficiency Analysis</h1>
+  <p class="subtitle">Week 1 &nbsp;·&nbsp; Dec 9 – 15, 2024 &nbsp;·&nbsp; ROAS, CPA &amp; Net Profit by Channel</p>
+
+  <div class="assumptions">
+    <span>📋 <strong>Assumptions:</strong></span>
+    <span>Shipping = <strong>$8 / order</strong></span>
+    <span>Product Cost = <strong>35% of revenue</strong></span>
+    <span>Target ROAS ≥ <strong>4.0x</strong></span>
+    <span>Max CPA ≤ <strong>$50</strong></span>
+    <span>Net Profit &gt; <strong>$0</strong></span>
+  </div>
+
+  <!-- ===== TABLE ===== -->
+  <div class="table-card">
+    <h2>Channel Efficiency vs Targets</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Channel</th>
+          <th>Revenue</th>
+          <th>Spend</th>
+          <th class="sep">ROAS</th>
+          <th>Status</th>
+          <th class="sep">CPA</th>
+          <th>Status</th>
+          <th class="sep">Net Profit</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- FACEBOOK ADS
+             Revenue: 165,482.75  Spend: 36,678.01  Orders: 1,674  Conversions: 1,674
+             ROAS = 165482.75 / 36678.01 = 4.51x
+             CPA  = 36678.01 / 1674 = 21.91
+             Total Costs = 36678.01 + (1674 × 8) + (165482.75 × 0.35) = 36678.01 + 13392 + 57918.96 = 107988.97
+             Net Profit = 165482.75 - 107988.97 = 57493.78
+        -->
+        <tr>
+          <td><span class="channel-label"><span class="dot dot-fb"></span>Facebook Ads</span></td>
+          <td class="metric-val">$165,483</td>
+          <td>$36,678</td>
+          <td class="sep metric-val">4.51x</td>
+          <td><span class="badge badge-pass">✓ Above 4.0x</span></td>
+          <td class="sep metric-val">$21.91</td>
+          <td><span class="badge badge-pass">✓ Below $50</span></td>
+          <td class="sep metric-val">$57,494</td>
+          <td><span class="badge badge-pass">✓ Positive</span></td>
+        </tr>
+
+        <!-- GOOGLE ADS
+             Revenue: 170,414.87  Spend: 28,184.51  Orders: 1,651  Conversions: 1,651
+             ROAS = 170414.87 / 28184.51 = 6.05x
+             CPA  = 28184.51 / 1651 = 17.07
+             Total Costs = 28184.51 + (1651 × 8) + (170414.87 × 0.35) = 28184.51 + 13208 + 59645.20 = 101037.71
+             Net Profit = 170414.87 - 101037.71 = 69377.16
+        -->
+        <tr>
+          <td><span class="channel-label"><span class="dot dot-google"></span>Google Ads</span></td>
+          <td class="metric-val">$170,415</td>
+          <td>$28,185</td>
+          <td class="sep metric-val">6.05x</td>
+          <td><span class="badge badge-pass">✓ Above 4.0x</span></td>
+          <td class="sep metric-val">$17.07</td>
+          <td><span class="badge badge-pass">✓ Below $50</span></td>
+          <td class="sep metric-val">$69,377</td>
+          <td><span class="badge badge-pass">✓ Positive</span></td>
+        </tr>
+
+        <!-- TIKTOK ADS
+             Revenue: 58,447.71  Spend: 37,982.97  Orders: 663  Conversions: 663
+             ROAS = 58447.71 / 37982.97 = 1.54x
+             CPA  = 37982.97 / 663 = 57.29
+             Total Costs = 37982.97 + (663 × 8) + (58447.71 × 0.35) = 37982.97 + 5304 + 20456.70 = 63743.67
+             Net Profit = 58447.71 - 63743.67 = -5295.96
+        -->
+        <tr>
+          <td><span class="channel-label"><span class="dot dot-tiktok"></span>TikTok Ads</span></td>
+          <td class="metric-val">$58,448</td>
+          <td>$37,983</td>
+          <td class="sep metric-val">1.54x</td>
+          <td><span class="badge badge-fail">✗ Below 4.0x</span></td>
+          <td class="sep metric-val">$57.29</td>
+          <td><span class="badge badge-fail">✗ Above $50</span></td>
+          <td class="sep metric-val hl-red">−$5,296</td>
+          <td><span class="badge badge-fail">✗ Negative</span></td>
+        </tr>
+
+        <!-- EMAIL
+             Revenue: 237,630.53  Spend: 1,836.76  Orders: 2,335  Conversions: 2,335
+             ROAS = 237630.53 / 1836.76 = 129.37x
+             CPA  = 1836.76 / 2335 = 0.79
+             Total Costs = 1836.76 + (2335 × 8) + (237630.53 × 0.35) = 1836.76 + 18680 + 83170.69 = 103687.45
+             Net Profit = 237630.53 - 103687.45 = 133943.08
+        -->
+        <tr>
+          <td><span class="channel-label"><span class="dot dot-email"></span>Email</span></td>
+          <td class="metric-val">$237,631</td>
+          <td>$1,837</td>
+          <td class="sep metric-val">129.37x</td>
+          <td><span class="badge badge-pass">✓ Above 4.0x</span></td>
+          <td class="sep metric-val">$0.79</td>
+          <td><span class="badge badge-pass">✓ Below $50</span></td>
+          <td class="sep metric-val hl-green">$133,943</td>
+          <td><span class="badge badge-pass">✓ Positive</span></td>
+        </tr>
+
+        <!-- TOTAL
+             Revenue: 631,976.86  Spend: 104,682.25  Orders: 6,323  Conversions: 6,323
+             ROAS = 631976.86 / 104682.25 = 6.04x
+             CPA  = 104682.25 / 6323 = 16.56
+             Total Costs = 104682.25 + (6323 × 8) + (631976.86 × 0.35) = 104682.25 + 50584 + 221191.90 = 376458.15
+             Net Profit = 631976.86 - 376458.15 = 255518.71
+        -->
+        <tr class="total-row">
+          <td>All Channels</td>
+          <td class="metric-val">$631,977</td>
+          <td>$104,682</td>
+          <td class="sep metric-val">6.04x</td>
+          <td><span class="badge badge-pass">✓ Above 4.0x</span></td>
+          <td class="sep metric-val">$16.56</td>
+          <td><span class="badge badge-pass">✓ Below $50</span></td>
+          <td class="sep metric-val hl-green">$255,519</td>
+          <td><span class="badge badge-pass">✓ Positive</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===== INTERPRETATIONS ===== -->
+  <div class="interp-grid">
+    <div class="interp-card fb">
+      <h3><span class="dot dot-fb"></span> Facebook Ads</h3>
+      <p>
+        Passes all three targets. ROAS of <span class="hl">4.51x</span> clears the 4.0x threshold, CPA is well-controlled at $21.91, and the channel generates <span class="hl-green">$57K in net profit</span>. Retargeting is carrying most of the efficiency — prospecting campaigns have thinner margins and are worth optimizing further.
+      </p>
+    </div>
+
+    <div class="interp-card ggl">
+      <h3><span class="dot dot-google"></span> Google Ads</h3>
+      <p>
+        The <span class="hl-green">most profitable paid channel</span> at $69K net profit with the highest paid ROAS (6.05x) and lowest paid CPA ($17.07). All targets cleared comfortably. Brand Search alone delivers a 12x ROAS — this channel has the strongest unit economics and is the best candidate for incremental budget allocation.
+      </p>
+    </div>
+
+    <div class="interp-card ttk">
+      <h3><span class="dot dot-tiktok"></span> TikTok Ads</h3>
+      <p>
+        <span class="hl-red">Fails all three targets.</span> ROAS of 1.54x is well below the 4.0x minimum, CPA of $57.29 exceeds the $50 cap, and the channel is <span class="hl-red">losing $5,296</span> after accounting for product and shipping costs. Unless there's a measurable halo effect on other channels, budget should be reduced or reallocated.
+      </p>
+    </div>
+
+    <div class="interp-card eml">
+      <h3><span class="dot dot-email"></span> Email</h3>
+      <p>
+        The undisputed efficiency leader with a <span class="hl-green">129x ROAS</span>, sub-$1 CPA, and $134K net profit — more than all paid channels combined. Minimal spend ($1,837) drives outsized returns. Highest-leverage growth levers: growing the subscriber list, increasing send frequency, and expanding the abandoned cart sequence to other lifecycle triggers.
+      </p>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

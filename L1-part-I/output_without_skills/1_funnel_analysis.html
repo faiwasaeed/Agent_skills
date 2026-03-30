@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campaign Funnel Analysis — Week 1</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #f8f9fb;
+    --card: #ffffff;
+    --border: #e2e6ed;
+    --text: #1a1f2e;
+    --text-muted: #5f6b80;
+    --accent: #2d5be3;
+    --green: #16823a;
+    --green-bg: #e9f7ee;
+    --red: #c62828;
+    --red-bg: #fdeaea;
+    --facebook: #1877f2;
+    --google: #ea4335;
+    --tiktok: #010101;
+    --email: #7c3aed;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 32px 24px;
+    line-height: 1.5;
+  }
+
+  .container { max-width: 880px; margin: 0 auto; }
+
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+  }
+
+  /* ---- Table Card ---- */
+  .table-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 28px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+
+  .table-card h2 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+
+  thead th {
+    background: #f1f3f8;
+    font-weight: 600;
+    text-align: center;
+    padding: 10px 12px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border);
+  }
+
+  thead th:first-child { text-align: left; padding-left: 20px; }
+
+  thead th.group-ctr { border-left: 2px solid var(--border); }
+  thead th.group-cvr { border-left: 2px solid var(--border); }
+
+  tbody td {
+    padding: 14px 12px;
+    text-align: center;
+    border-bottom: 1px solid #f0f2f5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody td:first-child { text-align: left; padding-left: 20px; font-weight: 600; }
+
+  tbody td.group-ctr { border-left: 2px solid var(--border); }
+  tbody td.group-cvr { border-left: 2px solid var(--border); }
+
+  .channel-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .dot-fb { background: var(--facebook); }
+  .dot-google { background: var(--google); }
+  .dot-tiktok { background: var(--tiktok); }
+  .dot-email { background: var(--email); }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .badge-up { background: var(--green-bg); color: var(--green); }
+  .badge-down { background: var(--red-bg); color: var(--red); }
+  .badge-na { background: #f1f3f8; color: var(--text-muted); }
+
+  .metric-val { font-weight: 600; font-size: 0.88rem; }
+  .bench-val { color: var(--text-muted); }
+
+  /* ---- Interpretation Cards ---- */
+  .interp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 640px) {
+    .interp-grid { grid-template-columns: 1fr; }
+  }
+
+  .interp-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    border-top: 3px solid transparent;
+  }
+
+  .interp-card.fb  { border-top-color: var(--facebook); }
+  .interp-card.ggl { border-top-color: var(--google); }
+  .interp-card.ttk { border-top-color: var(--tiktok); }
+  .interp-card.eml { border-top-color: var(--email); }
+
+  .interp-card h3 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .interp-card p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  .interp-card .highlight {
+    color: var(--text);
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>Campaign Funnel Analysis</h1>
+  <p class="subtitle">Week 1 &nbsp;·&nbsp; Dec 9 – 15, 2024 &nbsp;·&nbsp; CTR &amp; CVR vs Historical Benchmarks</p>
+
+  <!-- ===== TABLE ===== -->
+  <div class="table-card">
+    <h2>Channel Performance vs Benchmarks</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Channel</th>
+          <th class="group-ctr">Actual CTR</th>
+          <th>Benchmark CTR</th>
+          <th>Δ CTR</th>
+          <th class="group-cvr">Actual CVR</th>
+          <th>Benchmark CVR</th>
+          <th>Δ CVR</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="channel-label"><span class="dot dot-fb"></span>Facebook Ads</span></td>
+          <td class="group-ctr metric-val">2.68%</td>
+          <td class="bench-val">2.50%</td>
+          <td><span class="badge badge-up">▲ +0.18pp</span></td>
+          <td class="group-cvr metric-val">3.22%</td>
+          <td class="bench-val">3.80%</td>
+          <td><span class="badge badge-down">▼ −0.58pp</span></td>
+        </tr>
+        <tr>
+          <td><span class="channel-label"><span class="dot dot-google"></span>Google Ads</span></td>
+          <td class="group-ctr metric-val">3.13%</td>
+          <td class="bench-val">5.00%</td>
+          <td><span class="badge badge-down">▼ −1.87pp</span></td>
+          <td class="group-cvr metric-val">5.39%</td>
+          <td class="bench-val">4.50%</td>
+          <td><span class="badge badge-up">▲ +0.89pp</span></td>
+        </tr>
+        <tr>
+          <td><span class="channel-label"><span class="dot dot-tiktok"></span>TikTok Ads</span></td>
+          <td class="group-ctr metric-val">1.95%</td>
+          <td class="bench-val">2.00%</td>
+          <td><span class="badge badge-down">▼ −0.05pp</span></td>
+          <td class="group-cvr metric-val">1.04%</td>
+          <td class="bench-val">0.90%</td>
+          <td><span class="badge badge-up">▲ +0.14pp</span></td>
+        </tr>
+        <tr>
+          <td><span class="channel-label"><span class="dot dot-email"></span>Email</span></td>
+          <td class="group-ctr metric-val">N/A</td>
+          <td class="bench-val">15.00%</td>
+          <td><span class="badge badge-na">—</span></td>
+          <td class="group-cvr metric-val">2.33%</td>
+          <td class="bench-val">2.10%</td>
+          <td><span class="badge badge-up">▲ +0.23pp</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===== INTERPRETATIONS ===== -->
+  <div class="interp-grid">
+
+    <div class="interp-card fb">
+      <h3><span class="dot dot-fb"></span> Facebook Ads</h3>
+      <p>
+        CTR slightly above benchmark, meaning ad creatives are generating solid engagement. However, <span class="highlight">CVR trails by −0.58pp</span>, suggesting a post-click drop-off — likely a landing page or offer mismatch issue. Retargeting (6.22% CVR) far outperforms prospecting (2.64%), so optimizing the new-customer landing experience is the priority lever.
+      </p>
+    </div>
+
+    <div class="interp-card ggl">
+      <h3><span class="dot dot-google"></span> Google Ads</h3>
+      <p>
+        The <span class="highlight">biggest CTR gap at −1.87pp</span> points to ad copy or keyword relevance issues — ads aren't compelling enough for the search terms they're matching. Once users do click, CVR is excellent at 5.39% (+0.89pp), especially Brand Search at 12.23%. Tightening keyword match types and refreshing ad copy should close the top-of-funnel gap without hurting conversion quality.
+      </p>
+    </div>
+
+    <div class="interp-card ttk">
+      <h3><span class="dot dot-tiktok"></span> TikTok Ads</h3>
+      <p>
+        Both metrics hover near benchmarks — CTR is only −0.05pp off and CVR beats it by +0.14pp. Performance is in line but <span class="highlight">absolute economics are weakest</span> across channels (ROAS 1.54x, CPA $57.29). TikTok is driving awareness more than revenue; consider treating it as a top-of-funnel channel and measuring assisted conversions rather than direct ROI.
+      </p>
+    </div>
+
+    <div class="interp-card eml">
+      <h3><span class="dot dot-email"></span> Email</h3>
+      <p>
+        CTR is not applicable (no impression metric for email). <span class="highlight">CVR beats benchmark by +0.23pp</span>, and email is the runaway ROAS leader at 129x with a CPA under $1. The Abandoned Cart sequence alone drives a 3.40% CVR. This is the most efficient channel in the mix — scaling list size and send frequency are high-leverage moves.
+      </p>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>
